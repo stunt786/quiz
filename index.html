@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Admin Panel</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Header -->
+        <header class="admin-header">
+            <h1><i class="fas fa-trophy"></i> Quiz Contest</h1>
+            <div class="header-controls">
+                <button class="btn btn-primary" id="addQuestionBtn">
+                    <i class="fas fa-plus"></i> Add Question
+                </button>
+                <button class="btn btn-info" id="bulkAddBtn">
+                    <i class="fas fa-plus-square"></i> Bulk Add
+                </button>
+                <button class="btn btn-success" id="startQuizBtn">
+                    <i class="fas fa-play"></i> Start Quiz
+                </button>
+                <button class="btn btn-end-quiz" id="endQuizBtn">
+                    <i class="fas fa-trophy"></i> End Quiz
+                </button>
+                <button class="btn btn-secondary" id="exportDataBtn">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <button class="btn btn-secondary" id="importDataBtn">
+                    <i class="fas fa-upload"></i> Import Data
+                </button>
+                <button class="btn btn-danger" id="clearAllBtn">
+                    <i class="fas fa-trash-alt"></i> Clear All Data
+                </button>
+                <button class="btn btn-warning" id="resetQuizBtn">
+                    <i class="fas fa-redo"></i> Reset Quiz
+                </button>
+                <button class="btn btn-info" id="timerSettingsBtn">
+                    <i class="fas fa-clock"></i> Timer Settings
+                </button>
+                <button class="btn btn-info" id="pointsSettingsBtn">
+                    <i class="fas fa-star"></i> Points Settings
+                </button>
+                <button class="btn btn-warning" id="teamArrangementBtn">
+                    <i class="fas fa-users-cog"></i> Team Arrangement
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Toggle Button (Always Visible) -->
+        <button class="dashboard-toggle-floating" onclick="window.quizAdmin.toggleDashboard()" title="Toggle Rounds Dashboard">
+            <i class="fas fa-chart-line" id="floatingDashboardIcon"></i>
+            <span class="toggle-text">Dashboard</span>
+        </button>
+
+        <!-- Dashboard Panel -->
+        <div class="dashboard-panel" id="dashboardPanel">
+            <div class="dashboard-header">
+                <h3><i class="fas fa-chart-line"></i> Rounds Dashboard</h3>
+                <button class="dashboard-toggle" onclick="window.quizAdmin.toggleDashboard()">
+                    <i class="fas fa-chevron-right" id="dashboardToggleIcon"></i>
+                </button>
+            </div>
+            
+            <div class="dashboard-content">
+                <!-- Current Round Info -->
+                <div class="current-round-card">
+                    <div class="round-card-header">
+                        <h4>Current Round</h4>
+                        <span class="round-number-badge" id="dashboardCurrentRound">1</span>
+                    </div>
+                    <div class="round-card-content">
+                        <div class="round-name" id="dashboardCurrentRoundName">Round 1</div>
+                        <div class="round-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-question-circle"></i>
+                                <span id="dashboardQuestionsAsked">0</span> Questions
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-users"></i>
+                                <span id="dashboardTeamCount">0</span> Teams
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="window.quizAdmin.showTeamArrangementModal()">
+                            <i class="fas fa-users-cog"></i> Arrange Teams
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Team Visualization -->
+                <div class="team-visualization">
+                    <h4><i class="fas fa-sitemap"></i> Team Order</h4>
+                    <div class="team-order-visual" id="dashboardTeamOrder">
+                        <!-- Team order will be visualized here -->
+                    </div>
+                </div>
+
+                <!-- Team Performance Chart -->
+                <div class="team-performance-chart">
+                    <h4><i class="fas fa-chart-bar"></i> Team Performance</h4>
+                    <div class="performance-chart-container" id="performanceChart">
+                        <!-- Performance bar chart will be generated here -->
+                    </div>
+                </div>
+
+                <!-- Rounds History -->
+                <div class="rounds-history-panel">
+                    <h4><i class="fas fa-history"></i> Rounds History</h4>
+                    <div class="rounds-list" id="dashboardRoundsList">
+                        <!-- Rounds will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h4><i class="fas fa-bolt"></i> Quick Actions</h4>
+                    <button class="btn btn-success btn-block" onclick="window.quizAdmin.startNewRoundQuick()">
+                        <i class="fas fa-plus"></i> Start New Round
+                    </button>
+                    <button class="btn btn-info btn-block" onclick="window.quizAdmin.randomizeAllTeams()">
+                        <i class="fas fa-random"></i> Randomize Teams
+                    </button>
+                    <button class="btn btn-warning btn-block" onclick="window.quizAdmin.resetToOriginalOrder()">
+                        <i class="fas fa-undo"></i> Reset Order
+                    </button>
+                    <button class="btn btn-primary btn-block" onclick="window.quizAdmin.showChartsModal()">
+                        <i class="fas fa-chart-bar"></i> View Charts
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-users"></i> Teams</h3>
+                    <div class="teams-list" id="teamsList">
+                        <div class="team-item active" data-team="1">
+                            <span class="team-name">Team 1</span>
+                            <span class="team-score">0</span>
+                        </div>
+                        <div class="team-item" data-team="2">
+                            <span class="team-name">Team 2</span>
+                            <span class="team-score">0</span>
+                        </div>
+                        <div class="team-item" data-team="3">
+                            <span class="team-name">Team 3</span>
+                            <span class="team-score">0</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline" id="addTeamBtn">
+                        <i class="fas fa-plus"></i> Add Team
+                    </button>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-chart-bar"></i> Scoreboard</h3>
+                    <div class="scoreboard" id="scoreboard">
+                        <!-- Scoreboard will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                    <div class="settings">
+                        <label>
+                            <input type="checkbox" id="autoReveal"> Auto Reveal Answer
+                        </label>
+                        <label>
+                            <input type="checkbox" id="soundEnabled" checked> Sound Effects
+                        </label>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Quiz Area -->
+            <main class="quiz-area">
+                <div class="quiz-header">
+                    <div class="round-info">
+                        <h2>Question Grid</h2>
+                        <div class="current-round-display">
+                            <i class="fas fa-layer-group"></i>
+                            <span class="round-label">Round:</span>
+                            <span class="round-number" id="headerRoundNumber">1</span>
+                            <span class="round-name" id="headerRoundName"></span>
+                        </div>
+                    </div>
+                    <div class="next-team-display">
+                        <div class="next-team-info">
+                            <i class="fas fa-arrow-right"></i>
+                            <span class="next-team-label">Next Turn:</span>
+                            <span class="next-team-name" id="nextTeamName">Team 1</span>
+                        </div>
+                    </div>
+                    <div class="quiz-controls">
+                        <button class="btn btn-sm" id="lockAllBtn">
+                            <i class="fas fa-lock"></i> Lock All
+                        </button>
+                        <button class="btn btn-sm" id="unlockAllBtn">
+                            <i class="fas fa-unlock"></i> Unlock All
+                        </button>
+                    </div>
+                </div>
+
+                <div class="question-grid" id="questionGrid">
+                    <!-- Question grid will be populated by JavaScript -->
+                </div>
+
+                <!-- Full Screen Question Display -->
+                <div class="fullscreen-question-overlay" id="fullscreenQuestionOverlay" style="display: none;">
+                    <div class="fullscreen-question-content">
+                        <div class="current-team-display" id="currentTeamDisplay">
+                            <i class="fas fa-users"></i>
+                            <span class="team-label">Current Team:</span>
+                            <span class="team-name" id="currentTeamName">Team 1</span>
+                        </div>
+                        <div class="question-header">
+                            <div class="question-number">Question #<span id="fullscreenQuestionNumber">1</span></div>
+                            <div class="timer-display" id="timerDisplay" style="display: none;">
+                                <i class="fas fa-clock"></i>
+                                <span class="timer-text" id="timerText">30</span>
+                                <span class="timer-label">seconds</span>
+                            </div>
+                            <div class="question-points">Points: <span id="fullscreenQuestionPoints">10</span></div>
+                            <button class="btn btn-close-fullscreen" id="closeFullscreenBtn">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="question-body">
+                            <div class="question-text" id="fullscreenQuestionText"></div>
+                            <div class="question-media" id="fullscreenQuestionMedia"></div>
+                            <div class="question-answer" id="fullscreenQuestionAnswer" style="display: none;"></div>
+                        </div>
+                        <div class="question-controls">
+                            <button class="btn btn-primary" id="fullscreenRevealAnswerBtn">
+                                <i class="fas fa-eye"></i> Reveal Answer
+                            </button>
+                            <button class="btn btn-success" id="fullscreenCorrectAnswerBtn">
+                                <i class="fas fa-check"></i> Correct
+                            </button>
+                            <button class="btn btn-danger" id="fullscreenIncorrectAnswerBtn">
+                                <i class="fas fa-times"></i> Incorrect
+                            </button>
+                            <button class="btn btn-warning" id="fullscreenMarkAskedBtn">
+                                <i class="fas fa-question"></i> Mark as Asked
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fullscreen Image Viewer -->
+                <div class="fullscreen-image-overlay" id="fullscreenImageOverlay" style="display: none;">
+                    <div class="fullscreen-image-header">
+                        <div class="fullscreen-image-question" id="fullscreenImageQuestion">Question text will appear here</div>
+                        <button class="fullscreen-image-close" id="fullscreenImageClose">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                    </div>
+                    <div class="fullscreen-image-content" id="fullscreenImageContent">
+                        <!-- Image/video will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="current-question-info" id="currentQuestionInfo" style="display: none;">
+                    <h3>Current Question</h3>
+                    <div class="question-display">
+                        <div class="question-number">Question #<span id="currentQuestionNumber">1</span></div>
+                        <div class="question-content" id="currentQuestionContent"></div>
+                        <div class="question-media" id="currentQuestionMedia"></div>
+                        <div class="question-answer" id="currentQuestionAnswer" style="display: none;"></div>
+                        <div class="question-controls">
+                            <button class="btn btn-primary" id="revealAnswerBtn">
+                                <i class="fas fa-eye"></i> Reveal Answer
+                            </button>
+                            <button class="btn btn-success" id="correctAnswerBtn">
+                                <i class="fas fa-check"></i> Correct
+                            </button>
+                            <button class="btn btn-danger" id="incorrectAnswerBtn">
+                                <i class="fas fa-times"></i> Incorrect
+                            </button>
+                            <button class="btn btn-secondary" id="closeQuestionBtn">
+                                <i class="fas fa-times"></i> Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Question Modal -->
+    <div class="modal" id="addQuestionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Question</h3>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="questionForm">
+                    <div class="form-group">
+                        <label for="questionNumber">Question Number: <small>(auto-generated if empty)</small></label>
+                        <input type="number" id="questionNumber" min="1" placeholder="Auto-generated">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="questionText">Question Text:</label>
+                        <textarea id="questionText" rows="4" required placeholder="Enter your question here..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="questionAnswer">Answer:</label>
+                        <textarea id="questionAnswer" rows="3" required placeholder="Enter the correct answer..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Media Type:</label>
+                        <div class="media-type-selector">
+                            <label class="radio-label">
+                                <input type="radio" name="mediaType" value="none" checked>
+                                <span>No Media</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mediaType" value="image">
+                                <span>Image</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mediaType" value="audio">
+                                <span>Audio</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mediaType" value="video">
+                                <span>Video</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="mediaUploadGroup" style="display: none;">
+                        <label for="mediaFile">Upload Media File:</label>
+                        <input type="file" id="mediaFile" accept="image/*,audio/*,video/*">
+                        <div class="media-preview" id="mediaPreview"></div>
+                        
+                        <div style="margin: 15px 0; text-align: center; color: #666;">
+                            <strong>— OR —</strong>
+                        </div>
+                        
+                        <label for="mediaReference">Reference Existing File:</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="mediaReference" placeholder="e.g., image1.jpg or assets/images/photo.png or https://example.com/video.mp4" style="flex: 1;">
+                            <button type="button" class="btn btn-secondary btn-sm" id="browseAssetsBtn">
+                                <i class="fas fa-folder-open"></i> Browse
+                            </button>
+                        </div>
+                        <small style="display: block; margin-top: 5px; color: #666;">
+                            Enter filename (if in assets folder), full path, or URL
+                        </small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="questionCategory">Category (Optional):</label>
+                        <input type="text" id="questionCategory" placeholder="e.g., Science, History, Sports">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelQuestionBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveQuestionBtn">Save Question</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Team Modal -->
+    <div class="modal" id="addTeamModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Team</h3>
+                <button class="close-btn" id="closeTeamModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="teamForm">
+                    <div class="form-group">
+                        <label for="teamName">Team Name:</label>
+                        <input type="text" id="teamName" required placeholder="Enter team name...">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelTeamBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveTeamBtn">Add Team</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Question Modal -->
+    <div class="modal" id="deleteQuestionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Delete Question</h3>
+                <button class="close-btn" id="closeDeleteModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete Question #<span id="deleteQuestionNumber">1</span>?</p>
+                <p class="warning-text">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete Question</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Add Questions Modal -->
+    <div class="modal" id="bulkAddModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus-square"></i> Bulk Add Questions</h3>
+                <button class="close-btn" id="closeBulkModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="bulk-add-instructions">
+                    <p><strong>Instructions:</strong> Enter questions in the format below, one per line:</p>
+                    <code>QuestionNumber|Question Text|Answer|Category</code>
+                    <p><strong>Example:</strong> 1|What is the capital of France?|Paris|Geography</p>
+                </div>
+                <form id="bulkAddForm">
+                    <div class="form-group">
+                        <label for="bulkQuestionData">Bulk Question Data:</label>
+                        <textarea id="bulkQuestionData" rows="15" placeholder="Enter questions in the format: QuestionNumber|Question Text|Answer|Category&#10;Example:&#10;1|What is the capital of France?|Paris|Geography&#10;2|Who wrote Romeo and Juliet?|William Shakespeare|Literature"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelBulkBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveBulkBtn">Add All Questions</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clear All Data Confirmation Modal -->
+    <div class="modal" id="clearAllModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Clear All Data</h3>
+                <button class="close-btn" id="closeClearModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="warning-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>⚠️ WARNING: This action cannot be undone!</h4>
+                    <p>This will permanently delete:</p>
+                    <ul>
+                        <li>All questions and answers</li>
+                        <li>All team data and scores</li>
+                        <li>Quiz progress and settings</li>
+                    </ul>
+                    <p>Are you absolutely sure you want to proceed?</p>
+                </div>
+                <div class="confirmation-input">
+                    <label for="clearConfirmation">Type "DELETE ALL" to confirm:</label>
+                    <input type="text" id="clearConfirmation" placeholder="DELETE ALL">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelClearBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmClearBtn" disabled>Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Data Modal -->
+    <div class="modal" id="importDataModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-database"></i> Data Management</h3>
+                <button class="close-btn" id="closeImportModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Export Section -->
+                <div class="data-management-section">
+                    <h4><i class="fas fa-download"></i> Export Data</h4>
+                    <p>Export quiz data for backup or sharing:</p>
+                    <div class="export-options">
+                        <label>
+                            <input type="checkbox" id="exportQuestions" checked>
+                            <i class="fas fa-question-circle"></i> Questions and Media References
+                        </label>
+                        <label>
+                            <input type="checkbox" id="exportTeams" checked>
+                            <i class="fas fa-users"></i> Teams and Scores
+                        </label>
+                        <label>
+                            <input type="checkbox" id="exportGameData" checked>
+                            <i class="fas fa-gamepad"></i> Game Progress and History
+                        </label>
+                        <label>
+                            <input type="checkbox" id="exportSettings" checked>
+                            <i class="fas fa-cog"></i> Quiz Settings and Configuration
+                        </label>
+                    </div>
+                    <button class="btn btn-success" id="performExportBtn">
+                        <i class="fas fa-file-export"></i> Export to File
+                    </button>
+                </div>
+                
+                <hr>
+                
+                <!-- Import Section -->
+                <div class="data-management-section">
+                    <h4><i class="fas fa-upload"></i> Import Data</h4>
+                    <p>Import quiz data from a previously exported file:</p>
+                    <div class="import-options">
+                        <label>
+                            <input type="radio" name="importMode" value="merge" checked>
+                            <i class="fas fa-plus-circle"></i> Merge with existing data (recommended)
+                        </label>
+                        <label>
+                            <input type="radio" name="importMode" value="replace">
+                            <i class="fas fa-exclamation-triangle"></i> Replace all existing data (caution!)
+                        </label>
+                    </div>
+                    <form id="importForm">
+                        <div class="form-group">
+                            <label for="importFile">Select backup file:</label>
+                            <input type="file" id="importFile" accept=".json" required>
+                        </div>
+                        <div class="import-preview" id="importPreview" style="display: none;">
+                            <h5>Preview of import data:</h5>
+                            <div class="preview-content" id="previewContent"></div>
+                        </div>
+                    </form>
+                    <button class="btn btn-warning" id="confirmImportBtn" disabled>
+                        <i class="fas fa-file-import"></i> Import Data
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelImportBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for importing -->
+        <!-- Hidden file input for importing -->
+    <input type="file" id="hiddenImportFile" accept=".json" style="display: none;">
+
+    <!-- Timer Settings Modal -->
+    <div class="modal" id="timerSettingsModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-clock"></i> Timer Settings</h3>
+                <button class="modal-close" id="closeTimerSettingsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="firstTeamTimer">Timer for First Team (seconds):</label>
+                    <input type="number" id="firstTeamTimer" class="form-control" value="30" min="5" max="300">
+                    <small class="form-text">Time given to the team that starts the question</small>
+                </div>
+                <div class="form-group">
+                    <label for="passedTeamTimer">Timer for Passed Teams (seconds):</label>
+                    <input type="number" id="passedTeamTimer" class="form-control" value="20" min="5" max="300">
+                    <small class="form-text">Time given to teams when question is passed to them</small>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="enableTimer"> Enable Timer for Questions
+                    </label>
+                    <small class="form-text">Check to enable countdown timer during questions</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelTimerSettingsBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveTimerSettingsBtn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Points Settings Modal -->
+    <div class="modal" id="pointsSettingsModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-star"></i> Points Settings</h3>
+                <button class="modal-close" id="closePointsSettingsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="firstTeamPoints">Points for First Team Correct Answer:</label>
+                    <input type="number" id="firstTeamPoints" class="form-control" value="10" min="1" max="1000">
+                    <small class="form-text">Points awarded to the team that starts and correctly answers the question</small>
+                </div>
+                <div class="form-group">
+                    <label for="passedTeamPoints">Points for Passed Team Correct Answer:</label>
+                    <input type="number" id="passedTeamPoints" class="form-control" value="5" min="1" max="1000">
+                    <small class="form-text">Points awarded to teams when they correctly answer a passed question</small>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-secondary" id="applyPointsToAllBtn">
+                        <i class="fas fa-magic"></i> Apply to All Questions
+                    </button>
+                    <small class="form-text">Update all existing questions to use these point values</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelPointsSettingsBtn">Cancel</button>
+                <button class="btn btn-primary" id="savePointsSettingsBtn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Arrangement Modal -->
+    <div class="modal" id="teamArrangementModal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-users-cog"></i> Team Arrangement & Rounds</h3>
+                <button class="modal-close" id="closeTeamArrangementModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="rounds-section">
+                    <div class="current-round-info">
+                        <h4>Current Round: <span id="currentRoundNumber">1</span></h4>
+                        <button class="btn btn-success" id="startNewRoundBtn">
+                            <i class="fas fa-plus-circle"></i> Start New Round
+                        </button>
+                    </div>
+                    
+                    <div class="round-history" id="roundHistory">
+                        <!-- Round history will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="team-arrangement-section">
+                    <h4><i class="fas fa-sitemap"></i> Visual Team Arrangement</h4>
+                    <p class="help-text">Drag and drop teams to rearrange seating order. This will affect the team cycling for new questions.</p>
+                    
+                    <!-- Visual Seating Chart -->
+                    <div class="visual-seating">
+                        <div class="seating-chart" id="seatingChart">
+                            <!-- Visual seating chart will be here -->
+                        </div>
+                        <div class="team-flow-diagram" id="teamFlowDiagram">
+                            <!-- Team flow visualization will be here -->
+                        </div>
+                    </div>
+                    
+                    <div class="team-positions" id="teamPositions">
+                        <!-- Team positions will be populated here -->
+                    </div>
+                    
+                    <div class="arrangement-controls">
+                        <button class="btn btn-secondary" id="resetArrangementBtn">
+                            <i class="fas fa-undo"></i> Reset to Original Order
+                        </button>
+                        <button class="btn btn-info" id="randomizeOrderBtn">
+                            <i class="fas fa-random"></i> Randomize Order
+                        </button>
+                        <button class="btn btn-success" id="previewArrangementBtn" onclick="window.quizAdmin.previewArrangement()">
+                            <i class="fas fa-eye"></i> Preview Flow
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="round-actions">
+                    <div class="form-group">
+                        <label for="roundName">Round Name (Optional):</label>
+                        <input type="text" id="roundName" class="form-control" placeholder="e.g., Geography Round, Science Round">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelArrangementBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveArrangementBtn">Save Arrangement</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Modal -->
+    <div class="modal charts-modal" id="chartsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-chart-line"></i> Team Performance Analytics</h2>
+                <span class="close" id="closeChartsModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <!-- Chart Navigation -->
+                <div class="chart-navigation">
+                    <button class="chart-tab active" data-chart="overview">
+                        <i class="fas fa-chart-bar"></i> Overview
+                    </button>
+                    <button class="chart-tab" data-chart="rounds">
+                        <i class="fas fa-chart-line"></i> Round Progress
+                    </button>
+                    <button class="chart-tab" data-chart="performance">
+                        <i class="fas fa-trophy"></i> Performance
+                    </button>
+                    <button class="chart-tab" data-chart="elimination">
+                        <i class="fas fa-users-slash"></i> Elimination
+                    </button>
+                </div>
+
+                <!-- Chart Content Areas -->
+                <div class="chart-content">
+                    <!-- Overview Chart -->
+                    <div class="chart-section active" id="overviewChart">
+                        <h3>Current Standings</h3>
+                        <div class="standings-chart" id="standingsChart">
+                            <!-- Standings visualization will go here -->
+                        </div>
+                        <div class="summary-stats" id="summaryStats">
+                            <!-- Summary statistics will go here -->
+                        </div>
+                    </div>
+
+                    <!-- Round Progress Chart -->
+                    <div class="chart-section" id="roundsChart">
+                        <h3>Score Progress by Round</h3>
+                        <div class="rounds-visualization">
+                            <div class="chart-container">
+                                <canvas id="roundProgressCanvas" width="800" height="400"></canvas>
+                            </div>
+                            <div class="legend" id="roundsLegend">
+                                <!-- Legend will go here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Chart -->
+                    <div class="chart-section" id="performanceChart">
+                        <h3>Team Performance Bar Chart</h3>
+                        <canvas id="performanceCanvas" width="800" height="400"></canvas>
+                        <div class="performance-grid">
+                            <div class="performance-card" id="winRateCard">
+                                <!-- Win rate chart -->
+                            </div>
+                            <div class="performance-card" id="pointsPerRoundCard">
+                                <!-- Points per round chart -->
+                            </div>
+                            <div class="performance-card" id="consistencyCard">
+                                <!-- Consistency metrics -->
+                            </div>
+                            <div class="performance-card" id="streaksCard">
+                                <!-- Winning/losing streaks -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Elimination Chart -->
+                    <div class="chart-section" id="eliminationChart">
+                        <h3>Elimination Timeline</h3>
+                        <div class="elimination-timeline" id="eliminationTimeline">
+                            <!-- Timeline visualization will go here -->
+                        </div>
+                        <div class="survival-chart" id="survivalChart">
+                            <!-- Survival rate chart -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="window.quizAdmin.exportChartData()">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <button class="btn btn-primary" id="closeChartsBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Winners Modal -->
+    <div class="winners-overlay" id="winnersOverlay" style="display: none;">
+        <div class="winners-content">
+            <div class="winners-header">
+                <h1><i class="fas fa-trophy"></i> Quiz Winners!</h1>
+                <div class="confetti-container">
+                    <div class="confetti"></div>
+                    <div class="confetti"></div>
+                    <div class="confetti"></div>
+                    <div class="confetti"></div>
+                    <div class="confetti"></div>
+                </div>
+            </div>
+            
+            <div class="podium-container">
+                <!-- 2nd Place -->
+                <div class="podium-position second-place">
+                    <div class="medal">
+                        <i class="fas fa-medal"></i>
+                        <span class="position">2nd</span>
+                    </div>
+                    <div class="team-info">
+                        <h3 id="secondPlaceTeam">Team Name</h3>
+                        <div class="score" id="secondPlaceScore">0 pts</div>
+                    </div>
+                    <div class="podium-base second">
+                        <span class="rank">2</span>
+                    </div>
+                </div>
+                
+                <!-- 1st Place -->
+                <div class="podium-position first-place">
+                    <div class="crown">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="medal winner">
+                        <i class="fas fa-trophy"></i>
+                        <span class="position">1st</span>
+                    </div>
+                    <div class="team-info">
+                        <h2 id="firstPlaceTeam">Winner Team</h2>
+                        <div class="score" id="firstPlaceScore">0 pts</div>
+                    </div>
+                    <div class="podium-base first">
+                        <span class="rank">1</span>
+                    </div>
+                </div>
+                
+                <!-- 3rd Place -->
+                <div class="podium-position third-place">
+                    <div class="medal">
+                        <i class="fas fa-medal"></i>
+                        <span class="position">3rd</span>
+                    </div>
+                    <div class="team-info">
+                        <h3 id="thirdPlaceTeam">Team Name</h3>
+                        <div class="score" id="thirdPlaceScore">0 pts</div>
+                    </div>
+                    <div class="podium-base third">
+                        <span class="rank">3</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="winners-stats">
+                <h3><i class="fas fa-chart-line"></i> Final Statistics</h3>
+                <div class="stats-grid" id="finalStats">
+                    <!-- Stats will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="winners-actions">
+                <button class="btn btn-secondary" onclick="window.quizAdmin.exportFinalResults()">
+                    <i class="fas fa-download"></i> Export Results
+                </button>
+                <button class="btn btn-success" onclick="window.quizAdmin.startNewQuiz()">
+                    <i class="fas fa-play"></i> New Quiz
+                </button>
+                <button class="btn btn-primary" onclick="window.quizAdmin.closeWinnersModal()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
+
+    <script src="script.js"></script>
+</body>
+</html>
